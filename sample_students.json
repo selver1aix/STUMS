@@ -1,0 +1,7 @@
+[
+    {"id": "101", "name": "Ahmed Ali", "department": "CS", "level": 1, "age": 18, "contact": "01012345678"},
+    {"id": "102", "name": "Sara Hassan", "department": "IT", "level": 2, "age": 19, "contact": "01098765432"},
+    {"id": "103", "name": "Omar Khaled", "department": "AI", "level": 1, "age": 18, "contact": "01155512345"},
+    {"id": "104", "name": "Mona Adel", "department": "BIS", "level": 3, "age": 20, "contact": "01234567890"},
+    {"id": "105", "name": "Youssef Samir", "department": "CS", "level": 2, "age": 19, "contact": "01511122233"}
+]
