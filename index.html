@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Student records</title>
+<style>
+:root{--bg:#f2f4f7;--sf:#fff;--ink:#14202b;--mut:#5b6b7a;--line:#dde3ea;--ac:#1f4fbf;--acs:#e6edfb;--wr:#8a5a00;--wrs:#fff3d6;--bad:#b3261e;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1720;--sf:#17212c;--ink:#e8eef4;--mut:#93a4b4;--line:#2a3745;--ac:#7aa2ff;--acs:#1d2c4a;--wr:#f0c36a;--wrs:#3a2f14;--bad:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1720;--sf:#17212c;--ink:#e8eef4;--mut:#93a4b4;--line:#2a3745;--ac:#7aa2ff;--acs:#1d2c4a;--wr:#f0c36a;--wrs:#3a2f14;--bad:#ff8a80;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:28px 18px 64px}
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:22px}
+h1{font-size:28px;line-height:1.15;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--mut);margin:0;max-width:52ch}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button,select,input{font:inherit;color:inherit}
+button{border:1px solid var(--line);background:var(--sf);border-radius:6px;padding:7px 13px;cursor:pointer}
+button:hover{border-color:var(--ac)}
+button.p{background:var(--ac);border-color:var(--ac);color:var(--bg);font-weight:600}
+button.link{border:0;background:none;padding:2px 6px;color:var(--ac)}
+button.link.d{color:var(--bad)}
+button.ic{width:36px;height:36px;padding:0;display:grid;place-items:center;border-radius:50%}
+button.ic svg{width:18px;height:18px}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);background:var(--sf);border:1px solid var(--line);border-radius:12px;margin-bottom:14px}
+.stat{padding:14px 18px;border-inline-start:1px solid var(--line);text-align:start;background:none;border-top:0;border-bottom:0;border-inline-end:0;border-radius:0}
+.stat:first-child{border-inline-start:0}
+.stat b{display:block;font-size:26px;font-variant-numeric:tabular-nums}
+.stat span{color:var(--mut);font-size:13px}
+.stat.w b{color:var(--wr)}
+.panel{background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:14px}
+.panel h2{font-size:15px;margin:0 0 10px}
+.bar{display:grid;grid-template-columns:90px 1fr 28px;gap:10px;align-items:center;margin:5px 0;font-size:14px}
+.bar i{display:block;height:9px;border-radius:3px;background:var(--ac)}
+.bar em{font-style:normal;color:var(--mut);text-align:end;font-variant-numeric:tabular-nums}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.tools input,.tools select,dialog input,dialog select,dialog textarea{border:1px solid var(--line);background:var(--sf);border-radius:6px;padding:7px 10px;min-height:36px}
+.tools input{flex:1;min-width:180px}
+.cnt{color:var(--mut);font-size:13px;margin-inline-start:auto}
+.wrap{background:var(--sf);border:1px solid var(--line);border-radius:12px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th,td{padding:10px 14px;text-align:start;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+th button{border:0;background:none;padding:0;font-weight:600;color:var(--mut)}
+td.n{font-variant-numeric:tabular-nums}
+td.a{text-align:end}
+.empty{padding:38px 18px;text-align:center;color:var(--mut)}
+.empty .row{justify-content:center;margin-top:12px}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--sf);color:var(--ink);padding:20px;width:min(520px,calc(100vw - 28px))}
+dialog::backdrop{background:rgba(10,16,24,.55)}
+dialog h2{margin:0 0 12px;font-size:18px}
+label{display:block;margin:10px 0 0;font-size:13px;color:var(--mut)}
+dialog input,dialog select,dialog textarea{width:100%;color:var(--ink)}
+textarea{min-height:170px;font:13px/1.4 ui-monospace,Consolas,monospace}
+.err{color:var(--bad);font-size:12.5px;min-height:16px}
+.warn{background:var(--wrs);color:var(--wr);border-radius:6px;padding:10px 12px;margin-top:12px;font-size:14px}
+.acts{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.list{margin:8px 0 0;padding-inline-start:18px;font-size:14px}
+#toast{position:fixed;inset-inline:0;bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;pointer-events:none}
+#toast div{pointer-events:auto;background:var(--ink);color:var(--bg);border-radius:8px;padding:9px 14px;display:flex;gap:12px;align-items:center}
+#toast button{background:none;border:0;color:var(--bg);text-decoration:underline;padding:0}
+@media (max-width:640px){.stats{grid-template-columns:1fr 1fr}.stat:nth-child(3){border-inline-start:0}.stat:nth-child(n+3){border-top:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div><h1>Student records</h1><p class="sub">Add, find and correct student data in one place. It uses the same fields and rules as the Python program. Open a students.json file and every change is saved to it, or work in the browser and download the file when you finish.</p></div>
+ <div class="row"><button class="p" id="add">Add student</button><button id="opf">Open file</button><button id="imp">Import</button><button id="exp">Export</button><button class="ic" id="theme" type="button" aria-label="Switch between dark and light mode" title="Dark or light mode"></button></div>
+</header>
+<section class="stats" id="stats"></section>
+<section class="panel" id="depts"></section>
+<div class="tools"><input id="q" type="search" placeholder="Search by ID, name, department or phone" aria-label="Search"><select id="fd" aria-label="Department"></select><select id="fl" aria-label="Level"><option value="">All levels</option><option>1</option><option>2</option><option>3</option><option>4</option></select><span class="cnt" id="cnt"></span></div>
+<div class="wrap"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table><div class="empty" id="empty" hidden></div></div>
+</main>
+<dialog id="form"><form method="dialog" id="f" novalidate></form></dialog>
+<dialog id="msg"><div id="mb"></div></dialog>
+<div id="toast"></div>
+<script>
+const KEY="sih.v1",$=s=>document.querySelector(s);
+const COLS=[["id","ID"],["name","Name"],["department","Department"],["level","Level"],["age","Age"],["contact","Phone"]];
+const SAMPLE=[["101","Ahmed Ali","CS",1,18,"01012345678"],["102","Sara Hassan","IT",2,19,"01098765432"],["103","Omar Khaled","AI",1,18,"01155512345"],["104","Mona Adel","BIS",3,20,"01234567890"],["105","Youssef Samir","CS",2,19,"01511122233"],["106","Ahmed Aly","CS",1,18,"01012345678"]].map(r=>({id:r[0],name:r[1],department:r[2],level:r[3],age:r[4],contact:r[5]}));
+let S=[],H=[],sort={k:"id",d:1},editing=null,ack=false,tt;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+try{const r=JSON.parse(store.get(KEY)||"[]");if(Array.isArray(r))S=r}catch(e){}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s).toLowerCase().replace(/\s+/g," ").trim();
+/* validation: same rules and messages as the Python program */
+const RULES={
+ id:[v=>/^\d{3,10}$/.test(v),"ID must be 3 to 10 digits."],
+ name:[v=>{const t=v.replace(/ /g,"");return t.length>=2&&/^\p{L}+$/u.test(t)},"Name must be at least 2 letters."],
+ department:[v=>v.length>=2,"Department must be at least 2 characters."],
+ level:[v=>/^[1-4]$/.test(v),"Level must be a number from 1 to 4."],
+ age:[v=>/^\d+$/.test(v)&&+v>=15&&+v<=60,"Age must be a number from 15 to 60."],
+ contact:[v=>/^01\d{9}$/.test(v),"Contact must be 11 digits starting with 01."]};
+function check(r,skipId){const e={};for(const k in RULES){if(skipId&&k==="id")continue;const v=String(r[k]??"").trim();if(!RULES[k][0](v))e[k]=RULES[k][1]}
+ if(!skipId&&!e.id&&S.some(s=>s.id===String(r.id).trim()))e.id="This ID already exists.";return e}
+function lev(a,b){const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return m[b.length]}
+function sim(a,b){a=norm(a);b=norm(b);const L=Math.max(a.length,b.length);return L?1-lev(a,b)/L:1}
+function like(a,b){const why=[];if(a.contact&&a.contact===b.contact)why.push("same phone number");if(sim(a.name,b.name)>=.8)why.push("very similar name");return why}
+function dupPairs(){const out=[];for(let i=0;i<S.length;i++)for(let j=i+1;j<S.length;j++){const w=like(S[i],S[j]);if(w.length)out.push([S[i],S[j],w])}return out}
+/* state */
+function commit(next,note){H.push(JSON.stringify(S));if(H.length>30)H.shift();S=next;store.set(KEY,JSON.stringify(S));writeFile();render();if(note)toast(note,true)}
+function undo(){if(!H.length)return;S=JSON.parse(H.pop());store.set(KEY,JSON.stringify(S));writeFile();render();toast("Change undone.")}
+function toast(t,u){clearTimeout(tt);const el=$("#toast");el.innerHTML="<div><span>"+esc(t)+"</span>"+(u?'<button id="un">Undo</button>':"")+"</div>";if(u)$("#un").onclick=()=>{undo()};tt=setTimeout(()=>el.innerHTML="",6000)}
+/* render */
+function render(){
+ const n=S.length,avg=n?(S.reduce((a,s)=>a+ +s.age,0)/n).toFixed(1):"0",deps=[...new Set(S.map(s=>s.department))].sort(),dp=dupPairs();
+ $("#stats").innerHTML=`<div class="stat"><b>${n}</b><span>Students</span></div><div class="stat"><b>${avg}</b><span>Average age</span></div><div class="stat"><b>${deps.length}</b><span>Departments</span></div><button class="stat ${dp.length?"w":""}" id="dups"><b>${dp.length}</b><span>${dp.length?"Possible duplicates, review":"Possible duplicates"}</span></button>`;
+ const mx=Math.max(1,...deps.map(d=>S.filter(s=>s.department===d).length));
+ $("#depts").innerHTML="<h2>Students per department</h2>"+(deps.length?deps.map(d=>{const c=S.filter(s=>s.department===d).length;return `<div class="bar"><span>${esc(d)}</span><i style="width:${c/mx*100}%"></i><em>${c}</em></div>`}).join(""):'<span class="sub">Nothing to show yet.</span>');
+ const cur=$("#fd").value;$("#fd").innerHTML='<option value="">All departments</option>'+deps.map(d=>`<option ${d===cur?"selected":""}>${esc(d)}</option>`).join("");
+ $("#head").innerHTML=COLS.map(c=>`<th><button data-s="${c[0]}">${c[1]}${sort.k===c[0]?(sort.d>0?" ▲":" ▼"):""}</button></th>`).join("")+"<th></th>";
+ const q=norm($("#q").value),fd=$("#fd").value,fl=$("#fl").value;
+ const rows=S.filter(s=>(!q||norm([s.id,s.name,s.department,s.contact].join(" ")).includes(q))&&(!fd||s.department===fd)&&(!fl||String(s.level)===fl))
+  .sort((a,b)=>String(a[sort.k]).localeCompare(String(b[sort.k]),undefined,{numeric:true})*sort.d);
+ $("#body").innerHTML=rows.map(s=>`<tr><td class="n">${esc(s.id)}</td><td>${esc(s.name)}</td><td>${esc(s.department)}</td><td class="n">${s.level}</td><td class="n">${s.age}</td><td class="n">${esc(s.contact)}</td><td class="a"><button class="link" data-e="${esc(s.id)}">Edit</button><button class="link d" data-d="${esc(s.id)}">Delete</button></td></tr>`).join("");
+ $("#cnt").textContent=rows.length+" of "+n+" shown";
+ const em=$("#empty");em.hidden=rows.length>0;
+ em.innerHTML=n?"No student matches this search. Clear the filters to see everyone.":'No students yet. Add the first one, or load sample data to try the app.<div class="row"><button class="p" id="e1">Add student</button><button id="e2">Load sample data</button></div>';
+ if(!n){$("#e1").onclick=()=>openForm();$("#e2").onclick=()=>commit(SAMPLE.map(x=>({...x})),"Sample data loaded.")}
+}
+/* add and edit */
+function openForm(id){
+ editing=id?S.find(s=>s.id===id):null;ack=false;const r=editing||{id:"",name:"",department:"",level:1,age:"",contact:""};
+ const fld=(k,l,ex)=>`<label for="f_${k}">${l}</label>${ex||`<input id="f_${k}" name="${k}" value="${esc(r[k])}" autocomplete="off" ${k==="id"&&editing?"disabled":""}>`}<div class="err" id="e_${k}"></div>`;
+ $("#f").innerHTML=`<h2>${editing?"Edit student":"Add student"}</h2>${fld("id","ID (3 to 10 digits)")}${fld("name","Name")}${fld("department","Department")}${fld("level","Level",`<select id="f_level" name="level">${[1,2,3,4].map(n=>`<option ${n==r.level?"selected":""}>${n}</option>`).join("")}</select>`)}${fld("age","Age")}${fld("contact","Phone (11 digits, starts with 01)")}<div id="dw"></div><div class="acts"><button type="button" id="cx">Cancel</button><button class="p" id="sv" type="submit">${editing?"Save changes":"Add student"}</button></div>`;
+ $("#form").showModal();$("#f_"+(editing?"name":"id")).focus();
+ $("#cx").onclick=()=>$("#form").close();
+ $("#f").oninput=()=>{ack=false;$("#dw").innerHTML="";$("#sv").textContent=editing?"Save changes":"Add student";for(const k in RULES){const el=$("#f_"+k);if(el&&el.value&&!el.disabled){const ok=RULES[k][0](el.value.trim());$("#e_"+k).textContent=ok?"":RULES[k][1]}else if(el)$("#e_"+k).textContent=""}};
+ $("#f").onsubmit=ev=>{ev.preventDefault();const v={};new FormData($("#f")).forEach((x,k)=>v[k]=String(x).trim());if(editing)v.id=editing.id;
+  const e=check(v,!!editing);for(const k in RULES)$("#e_"+k).textContent=e[k]||"";if(Object.keys(e).length)return;
+  const rec={id:v.id,name:v.name.replace(/\s+/g," "),department:v.department,level:+v.level,age:+v.age,contact:v.contact};
+  const d=S.filter(s=>s.id!==rec.id).map(s=>[s,like(rec,s)]).filter(x=>x[1].length);
+  if(d.length&&!ack){ack=true;$("#dw").innerHTML='<div class="warn"><b>This may be someone who is already in the list.</b><ul class="list">'+d.slice(0,3).map(x=>`<li>${esc(x[0].name)} (ID ${esc(x[0].id)}): ${x[1].join(" and ")}</li>`).join("")+"</ul></div>";$("#sv").textContent="Save anyway";return}
+  commit(editing?S.map(s=>s.id===rec.id?rec:s):[...S,rec],editing?"Student updated.":"Student added.");$("#form").close()}}
+/* dialogs */
+function dlg(html){$("#mb").innerHTML=html;$("#msg").showModal();const c=$("#mc");if(c)c.onclick=()=>$("#msg").close()}
+function confirmDelete(id){const s=S.find(x=>x.id===id);dlg(`<h2>Delete this student?</h2><p>${esc(s.name)} (ID ${esc(s.id)}) will be removed. You can undo it right after.</p><div class="acts"><button id="mc">Keep student</button><button class="p" id="go">Delete student</button></div>`);$("#go").onclick=()=>{$("#msg").close();commit(S.filter(x=>x.id!==id),"Student deleted.")}}
+function showDups(){const p=dupPairs();dlg(`<h2>Possible duplicates</h2><p class="sub">Different IDs, but the same phone number or a very similar name. Check them and delete or edit the extra record.</p><ul class="list">${p.map(x=>`<li>${esc(x[0].name)} (ID ${esc(x[0].id)}) and ${esc(x[1].name)} (ID ${esc(x[1].id)}): ${x[2].join(" and ")}</li>`).join("")||"<li>None found.</li>"}</ul><div class="acts"><button id="mc">Close</button></div>`)}
+function exportDlg(){const csv=[COLS.map(c=>c[0]).join(",")].concat(S.map(s=>COLS.map(c=>'"'+String(s[c[0]]).replace(/"/g,'""')+'"').join(","))).join("\n");
+ dlg(`<h2>Export</h2><p class="sub">Download the file or copy the text. The JSON file works as students.json in the Python program.</p><label for="fmt">Format</label><select id="fmt"><option value="j">JSON</option><option value="c">CSV</option></select><label for="ta">Data</label><textarea id="ta" readonly></textarea><div class="acts"><button id="mc">Close</button><button id="cp">Copy</button><button class="p" id="dl">Download file</button></div>`);
+ const ta=$("#ta"),fill=()=>ta.value=$("#fmt").value==="j"?JSON.stringify(S,null,4):csv;fill();$("#fmt").onchange=fill;
+ $("#cp").onclick=()=>{ta.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}try{navigator.clipboard.writeText(ta.value);ok=true}catch(e){}toast(ok?"Copied.":"Press Ctrl+C to copy the selected text.")};
+ $("#dl").onclick=()=>{const j=$("#fmt").value==="j";download(j?"students.json":"students.csv",ta.value,j?"application/json":"text/csv")}}
+function importDlg(){dlg(`<h2>Import</h2><p class="sub">Paste a JSON list of students, for example the content of students.json. Every row is checked with the same rules as the form.</p><label for="fi">Choose a .json file</label><input type="file" id="fi" accept=".json,application/json"><label for="ta">Or paste the JSON here</label><textarea id="ta" aria-label="JSON data"></textarea><div id="rep"></div><div class="acts"><button id="mc">Cancel</button><button class="p" id="ck">Check data</button></div>`);
+ $("#fi").onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>{$("#ta").value=t})};
+ $("#ck").onclick=()=>{let d;try{d=JSON.parse($("#ta").value)}catch(e){$("#rep").innerHTML='<div class="err">This is not valid JSON. Check for a missing bracket or comma.</div>';return}
+  if(!Array.isArray(d)){$("#rep").innerHTML='<div class="err">The data must be a list of students.</div>';return}
+  const ok=[],bad=[],ids=new Set(S.map(s=>s.id));
+  d.forEach((r,i)=>{r=r||{};const e=check({...r,id:r.id},false);const m=Object.values(e)[0]||(ids.has(String(r.id))?"This ID already exists.":"");
+   if(m)bad.push(`Row ${i+1}: ${m}`);else{ids.add(String(r.id).trim());ok.push({id:String(r.id).trim(),name:String(r.name).trim().replace(/\s+/g," "),department:String(r.department).trim(),level:+r.level,age:+r.age,contact:String(r.contact).trim()})}});
+  $("#rep").innerHTML=`<p><b>${ok.length} ready to import, ${bad.length} rejected.</b></p><ul class="list">${bad.slice(0,6).map(x=>"<li>"+esc(x)+"</li>").join("")}${bad.length>6?"<li>and "+(bad.length-6)+" more</li>":""}</ul>`;
+  if(ok.length){$("#ck").textContent="Import "+ok.length+" students";$("#ck").onclick=()=>{$("#msg").close();commit([...S,...ok],ok.length+" students imported.")}}}}
+/* events */
+let FH=null;
+function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
+async function openFile(){
+ if(!window.showOpenFilePicker){toast("This browser can’t keep a file open. Use Import and Export instead.");return}
+ try{const[h]=await showOpenFilePicker({types:[{description:"Student data",accept:{"application/json":[".json"]}}]});
+  const t=await(await h.getFile()).text();const d=t.trim()?JSON.parse(t):[];
+  if(!Array.isArray(d)||!d.every(r=>r&&typeof r==="object"&&COLS.every(c=>c[0] in r)))throw new Error("format");
+  await h.requestPermission({mode:"readwrite"});FH=h;$("#opf").textContent="File: "+h.name;
+  commit(d,"Opened "+h.name+". Every change is now saved to this file.")}
+ catch(e){if(!e||e.name!=="AbortError")toast("This file can’t be opened. It must be a JSON list of students.")}}
+async function writeFile(){if(!FH)return;try{const w=await FH.createWritable();await w.write(JSON.stringify(S,null,4));await w.close()}catch(e){toast("Could not save to the file. Use Export, then Download file.")}}
+$("#add").onclick=()=>openForm();$("#opf").onclick=openFile;$("#imp").onclick=importDlg;$("#exp").onclick=exportDlg;
+const SVG=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
+const MOON=SVG('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'),SUN=SVG('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>');
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==="dark":matchMedia("(prefers-color-scheme:dark)").matches};
+const themeIcon=()=>{$("#theme").innerHTML=isDark()?SUN:MOON};
+$("#theme").onclick=()=>{document.documentElement.dataset.theme=isDark()?"light":"dark";store.set("sih.theme",document.documentElement.dataset.theme);themeIcon()};
+const th=store.get("sih.theme");if(th)document.documentElement.dataset.theme=th;
+themeIcon();matchMedia("(prefers-color-scheme:dark)").addEventListener("change",themeIcon);
+["#q","#fd","#fl"].forEach(s=>$(s).addEventListener("input",render));
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
+ if(t.dataset.s){sort={k:t.dataset.s,d:sort.k===t.dataset.s?-sort.d:1};render()}
+ else if(t.dataset.e)openForm(t.dataset.e);else if(t.dataset.d)confirmDelete(t.dataset.d);else if(t.id==="dups")showDups()});
+document.addEventListener("keydown",e=>{const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName),open=document.querySelector("dialog[open]");
+ if((e.ctrlKey||e.metaKey)&&e.key==="z"&&!typing&&!open){e.preventDefault();undo()}
+ else if(!typing&&!open&&e.key==="/"){e.preventDefault();$("#q").focus()}
+ else if(!typing&&!open&&e.key==="n"){e.preventDefault();openForm()}});
+render();
+</script>
+</body>
+</html>
